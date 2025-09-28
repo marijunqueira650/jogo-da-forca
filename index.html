@@ -1,23 +1,119 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Forca</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <title>Jogo da Forca</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f2f2f2;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+    #forca {
+      font-family: monospace;
+      white-space: pre;
+      margin: 20px auto;
+      display: inline-block;
+      text-align: left;
+    }
+    #palavra {
+      font-size: 24px;
+      letter-spacing: 5px;
+      margin: 20px;
+    }
+    #letras-digitadas {
+      margin: 15px;
+      font-weight: bold;
+    }
+    input {
+      font-size: 18px;
+      padding: 5px;
+      text-align: center;
+      width: 40px;
+    }
+    button {
+      font-size: 16px;
+      padding: 6px 12px;
+      margin-left: 10px;
+    }
+    #mensagem {
+      font-size: 20px;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Jogo da Forca</h1>
-        <div id="forca-draw"></div>
-        <div id="word-display"></div>
-        <div id="letters-used"></div>
-        <div id="message"></div>
-        <input type="text" id="letter-input" maxlength="1" placeholder="Digite uma letra">
-        <button id="guess-button">Adivinhar</button>
-        <button id="restart-button" style="display: none;">Recomeçar</button>
-    </div>
-    
-    <script src="script.js"></script>
+  <h1>🎬 Jogo da Forca - Filmes</h1>
+
+  <div id="forca"></div>
+  <div id="palavra"></div>
+  <div id="letras-digitadas">Letras digitadas: </div>
+
+  <input type="text" id="letra" maxlength="1">
+  <button onclick="jogar()">Enviar</button>
+
+  <div id="mensagem"></div>
+
+  <script>
+    const filmes = ["matrix", "os intocaveis", "a chegada"];
+    let palavra = filmes[Math.floor(Math.random() * filmes.length)];
+    let p2 = palavra.replace(/[^ ]/g, "-");
+    let erros = 0;
+    let letrasDigitadas = "";
+
+    function desenharForca(err) {
+      let desenho = "----\n   |\n";
+      if (err > 0) desenho += "   O\n";
+      if (err > 3) desenho += "  /|\\\n";
+      else if (err > 2) desenho += "  /|\n";
+      else if (err > 1) desenho += "   |\n";
+      if (err > 5) desenho += "  / \\\n";
+      else if (err > 4) desenho += "  /\n";
+      document.getElementById("forca").textContent = desenho;
+    }
+
+    function atualizarTela() {
+      document.getElementById("palavra").textContent = p2;
+      document.getElementById("letras-digitadas").textContent = 
+        "Letras digitadas: " + letrasDigitadas;
+      desenharForca(erros);
+    }
+
+    function jogar() {
+      let letra = document.getElementById("letra").value.toLowerCase();
+      document.getElementById("letra").value = "";
+      if (!letra.match(/[a-zçáéíóúãõ]/i) || letrasDigitadas.includes(letra)) return;
+      
+      letrasDigitadas += letra + " ";
+      let nova = "";
+      let achou = false;
+      for (let i = 0; i < palavra.length; i++) {
+        if (palavra[i] === letra) {
+          nova += letra;
+          achou = true;
+        } else {
+          nova += p2[i];
+        }
+      }
+      p2 = nova;
+      if (!achou) erros++;
+
+      atualizarTela();
+
+      if (p2 === palavra) {
+        document.getElementById("mensagem").textContent = "🎉 Ganhou!!!";
+        document.getElementById("letra").disabled = true;
+      } else if (erros >= 6) {
+        document.getElementById("mensagem").textContent = "💀 Perdeu!!! A palavra era: " + palavra;
+        document.getElementById("letra").disabled = true;
+      }
+    }
+
+    atualizarTela();
+  </script>
 </body>
 </html>
